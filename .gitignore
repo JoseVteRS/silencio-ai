@@ -1,0 +1,25 @@
+# Rust
+/target
+**/*.rs.bk
+
+# OS
+.DS_Store
+
+# Test snapshots pendientes
+*.snap.new
+
+# Estado y artefactos generados (especificos de la maquina, pueden filtrar rutas locales)
+.ai/state.json
+.ai/registry/
+.ai/backups/
+
+# Cache de herramientas
+.atl/
+
+# Secretos y credenciales
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
