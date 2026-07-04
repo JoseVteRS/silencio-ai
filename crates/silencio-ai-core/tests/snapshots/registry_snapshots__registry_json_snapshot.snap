@@ -1,0 +1,30 @@
+---
+source: crates/silencio-ai-core/tests/registry_snapshots.rs
+assertion_line: 37
+expression: "serde_json::from_str::<serde_json::Value>(&json).unwrap()"
+---
+[
+  {
+    "description": "Coordinate specialized sub-agents for complex tasks.",
+    "name": "orchestration",
+    "path": "skills/orchestration/SKILL.md",
+    "scope": "project",
+    "source_root": "skills/orchestration",
+    "tags": [
+      "orchestration"
+    ],
+    "version": "1.0.0"
+  },
+  {
+    "description": "Use when creating or modifying Rust CLI applications.",
+    "name": "rust-cli",
+    "path": "skills/rust-cli/SKILL.md",
+    "scope": "project",
+    "source_root": "skills/rust-cli",
+    "tags": [
+      "rust",
+      "cli"
+    ],
+    "version": "1.0.0"
+  }
+]

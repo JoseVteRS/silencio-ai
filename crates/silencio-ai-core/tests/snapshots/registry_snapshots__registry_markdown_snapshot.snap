@@ -1,0 +1,26 @@
+---
+source: crates/silencio-ai-core/tests/registry_snapshots.rs
+assertion_line: 31
+expression: render_markdown(&sample_skills())
+---
+# Skill Registry
+
+## orchestration
+
+Description: Coordinate specialized sub-agents for complex tasks.
+
+Scope: project
+
+Path: skills/orchestration/SKILL.md
+
+Tags: orchestration
+
+## rust-cli
+
+Description: Use when creating or modifying Rust CLI applications.
+
+Scope: project
+
+Path: skills/rust-cli/SKILL.md
+
+Tags: rust, cli

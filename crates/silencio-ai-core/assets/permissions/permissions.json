@@ -1,0 +1,15 @@
+{
+  "managed_by": "silencio-ai-rs",
+  "version": 1,
+  "allow": [
+    "read_files",
+    "write_managed_files",
+    "run_tests",
+    "run_build"
+  ],
+  "deny": [
+    "overwrite_unmanaged_files",
+    "execute_arbitrary_scripts",
+    "store_secrets"
+  ]
+}
