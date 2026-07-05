@@ -72,6 +72,7 @@ pub struct AgentPaths {
     pub config_dir: Utf8PathBuf,
     pub skills_dir: Option<Utf8PathBuf>,
     pub commands_dir: Option<Utf8PathBuf>,
+    pub agents_dir: Option<Utf8PathBuf>,
     pub mcp_config: Option<Utf8PathBuf>,
     pub mcp_servers_key: Option<String>,
 }

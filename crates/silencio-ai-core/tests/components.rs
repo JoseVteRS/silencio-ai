@@ -104,11 +104,13 @@ fn sdd_plans_to_commands_dir_for_cursor() {
     let ops = component_for(ComponentKind::Sdd)
         .plan(&env, &adapter, &request)
         .unwrap();
-    assert_eq!(ops.len(), 2);
-    assert!(ops[1].path.ends_with("sdd-workflow.md"));
-    assert!(ops[1]
-        .path
-        .starts_with(env.home.join(".cursor").join("commands")));
+    assert_eq!(ops.len(), 9);
+    let paths: Vec<_> = ops.iter().map(|op| op.path.to_string()).collect();
+    assert!(paths.iter().any(|p| p.ends_with("explore.md")));
+    assert!(paths.iter().any(|p| p.ends_with("sdd-init.md")));
+    assert!(paths
+        .iter()
+        .any(|p| p.starts_with(&env.home.join(".cursor").join("commands").to_string())));
 }
 
 #[test]
@@ -121,10 +123,86 @@ fn sdd_falls_back_to_project_commands_for_claude() {
     let ops = component_for(ComponentKind::Sdd)
         .plan(&env, &adapter, &request)
         .unwrap();
-    assert_eq!(
-        ops[1].path,
-        root.join(".ai").join("commands").join("sdd-workflow.md")
-    );
+    let paths: Vec<_> = ops.iter().map(|op| op.path.to_string()).collect();
+    assert!(paths.iter().any(|p| p.ends_with(".ai/commands/explore.md")));
+}
+
+#[test]
+fn bundled_skills_install_on_empty_project() {
+    let tmp = tempdir().unwrap();
+    let root = Utf8PathBuf::from_path_buf(tmp.path().to_path_buf()).unwrap();
+    let env = test_env(&root);
+    let adapter = CursorAdapter;
+    let request = test_request(AgentKind::Cursor, &root);
+    let ops = component_for(ComponentKind::Skills)
+        .plan(&env, &adapter, &request)
+        .unwrap();
+    let paths: Vec<_> = ops.iter().map(|op| op.path.to_string()).collect();
+    assert!(paths
+        .iter()
+        .any(|p| p.ends_with("skills/sdd-workflow/SKILL.md")));
+    assert!(paths
+        .iter()
+        .any(|p| p.ends_with("skills/code-review/SKILL.md")));
+}
+
+#[test]
+fn agents_plans_for_cursor() {
+    let tmp = tempdir().unwrap();
+    let root = Utf8PathBuf::from_path_buf(tmp.path().to_path_buf()).unwrap();
+    let env = test_env(&root);
+    let adapter = CursorAdapter;
+    let request = test_request(AgentKind::Cursor, &root);
+    let ops = component_for(ComponentKind::Agents)
+        .plan(&env, &adapter, &request)
+        .unwrap();
+    assert_eq!(ops.len(), 2);
+    assert!(ops[1].path.ends_with("orchestrator.md"));
+    assert!(ops[1]
+        .path
+        .starts_with(env.home.join(".cursor").join("agents")));
+}
+
+#[test]
+fn agents_noop_for_unsupported_agent() {
+    struct NoAgentsAdapter;
+
+    impl AgentAdapter for NoAgentsAdapter {
+        fn kind(&self) -> AgentKind {
+            AgentKind::Codex
+        }
+
+        fn detect(&self, _env: &Environment) -> silencio_ai_core::Result<DetectionResult> {
+            Ok(DetectionResult {
+                agent: AgentKind::Codex,
+                detected: false,
+                config_dir: None,
+                details: vec![],
+            })
+        }
+
+        fn config_paths(&self, env: &Environment) -> AgentPaths {
+            env.agent_paths(AgentKind::Codex)
+        }
+
+        fn plan_install(
+            &self,
+            _env: &Environment,
+            _request: &InstallRequest,
+        ) -> silencio_ai_core::Result<InstallPlan> {
+            unimplemented!()
+        }
+    }
+
+    let tmp = tempdir().unwrap();
+    let root = Utf8PathBuf::from_path_buf(tmp.path().to_path_buf()).unwrap();
+    let env = test_env(&root);
+    let adapter = NoAgentsAdapter;
+    let request = test_request(AgentKind::Codex, &root);
+    let ops = component_for(ComponentKind::Agents)
+        .plan(&env, &adapter, &request)
+        .unwrap();
+    assert!(ops.is_empty());
 }
 
 #[test]
@@ -153,6 +231,11 @@ fn full_preset_plans_new_components() {
     assert!(paths.iter().any(|p| p.ends_with("permissions.json")));
     assert!(paths.iter().any(|p| p.ends_with("memory/PROJECT.md")));
     assert!(paths.iter().any(|p| p.ends_with("mcp.json")));
+    assert!(paths.iter().any(|p| p.ends_with("orchestrator.md")));
+    assert!(paths.iter().any(|p| p.ends_with("explore.md")));
+    assert!(paths
+        .iter()
+        .any(|p| p.ends_with("skills/sdd-workflow/SKILL.md")));
 }
 
 #[test]

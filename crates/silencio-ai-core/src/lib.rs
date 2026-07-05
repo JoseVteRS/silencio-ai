@@ -15,7 +15,8 @@ pub mod types;
 pub use agents::{
     adapter_for, detect_all, AgentAdapter, ClaudeCodeAdapter, CursorAdapter, OpenCodeAdapter,
 };
-pub use assets::{template, AssetKey};
+pub use assets::{bundled_agents, bundled_sdd_commands, bundled_sdd_files, bundled_skills};
+pub use assets::{template, AssetKey, BundledFile, BundledSkill};
 pub use doctor::run_doctor;
 pub use env::Environment;
 pub use error::{Result, SilencioError};

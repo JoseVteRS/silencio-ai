@@ -25,4 +25,12 @@ mod tests {
         assert!(components.contains(&ComponentKind::Skills));
         assert!(components.contains(&ComponentKind::Registry));
     }
+
+    #[test]
+    fn preset_developer_includes_sdd_ecosystem() {
+        let components = Preset::Developer.components();
+        assert!(components.contains(&ComponentKind::Sdd));
+        assert!(components.contains(&ComponentKind::Agents));
+        assert!(components.contains(&ComponentKind::Skills));
+    }
 }

@@ -81,6 +81,12 @@ impl Environment {
             AgentKind::Cursor => Some(config_dir.join("commands")),
             _ => None,
         };
+        let agents_dir = match agent {
+            AgentKind::Cursor => Some(config_dir.join("agents")),
+            AgentKind::ClaudeCode => Some(config_dir.join("agents")),
+            AgentKind::OpenCode => Some(config_dir.join("agent")),
+            _ => None,
+        };
         let (mcp_config, mcp_servers_key) = match agent {
             AgentKind::Cursor | AgentKind::ClaudeCode => (
                 Some(config_dir.join("mcp.json")),
@@ -96,6 +102,7 @@ impl Environment {
             config_dir,
             skills_dir,
             commands_dir,
+            agents_dir,
             mcp_config,
             mcp_servers_key,
         }

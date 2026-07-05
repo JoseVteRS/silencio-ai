@@ -14,6 +14,7 @@ pub trait Component {
     ) -> Result<Vec<FileOperation>>;
 }
 
+pub mod agents;
 pub mod agents_md;
 pub mod commands;
 pub mod mcp;
@@ -24,6 +25,7 @@ pub mod registry;
 pub mod sdd;
 pub mod skills;
 
+pub use agents::AgentsComponent;
 pub use agents_md::AgentsMdComponent;
 pub use commands::CommandsComponent;
 pub use mcp::McpComponent;
@@ -41,6 +43,7 @@ pub fn component_for(kind: ComponentKind) -> Box<dyn Component> {
         ComponentKind::Registry => Box::new(RegistryComponent),
         ComponentKind::Commands => Box::new(CommandsComponent),
         ComponentKind::Sdd => Box::new(SddComponent),
+        ComponentKind::Agents => Box::new(AgentsComponent),
         ComponentKind::Persona => Box::new(PersonaComponent),
         ComponentKind::Permissions => Box::new(PermissionsComponent),
         ComponentKind::Memory => Box::new(MemoryComponent),

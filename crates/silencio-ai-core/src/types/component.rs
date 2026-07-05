@@ -13,6 +13,7 @@ pub enum ComponentKind {
     Memory,
     Registry,
     AgentsMd,
+    Agents,
 }
 
 impl ComponentKind {
@@ -27,6 +28,7 @@ impl ComponentKind {
             ComponentKind::Memory => "memory",
             ComponentKind::Registry => "registry",
             ComponentKind::AgentsMd => "agents-md",
+            ComponentKind::Agents => "agents",
         }
     }
 }
@@ -51,6 +53,7 @@ impl std::str::FromStr for ComponentKind {
             "memory" => Ok(ComponentKind::Memory),
             "registry" => Ok(ComponentKind::Registry),
             "agents-md" | "agents_md" => Ok(ComponentKind::AgentsMd),
+            "agents" => Ok(ComponentKind::Agents),
             other => Err(format!("unsupported component: {other}")),
         }
     }
