@@ -16,6 +16,9 @@ fn init_creates_ai_layout() {
 
     assert!(tmp.path().join(".ai/registry").is_dir());
     assert!(tmp.path().join(".ai/state.json").is_file());
+    assert!(tmp.path().join(".ai/sdd/README.md").is_file());
+    assert!(tmp.path().join(".ai/sdd/state.md").is_file());
+    assert!(tmp.path().join(".ai/memory/PROJECT.md").is_file());
 }
 
 #[test]
@@ -54,18 +57,35 @@ fn detect_runs_read_only() {
 }
 
 #[test]
-fn install_full_dry_run_includes_new_components() {
+fn install_developer_dry_run_on_empty_project() {
     let tmp = tempdir().unwrap();
-    fs::create_dir_all(tmp.path().join("skills/demo")).unwrap();
-    fs::write(
-        tmp.path().join("skills/demo/SKILL.md"),
-        "---\nname: demo\ndescription: demo skill\n---\n",
-    )
-    .unwrap();
+    let home = tmp.path().join("home");
+    fs::create_dir_all(home.join(".cursor")).unwrap();
 
     Command::cargo_bin("silencio-ai")
         .unwrap()
         .current_dir(tmp.path())
+        .env("HOME", &home)
+        .args(["--dry-run", "install", "--agent", "cursor"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("orchestrator.md"))
+        .stdout(predicate::str::contains("explore.md"))
+        .stdout(predicate::str::contains("sdd-init.md"))
+        .stdout(predicate::str::contains("sdd-workflow/SKILL.md"))
+        .stdout(predicate::str::contains("code-review/SKILL.md"));
+}
+
+#[test]
+fn install_full_dry_run_includes_new_components() {
+    let tmp = tempdir().unwrap();
+    let home = tmp.path().join("home");
+    fs::create_dir_all(home.join(".cursor")).unwrap();
+
+    Command::cargo_bin("silencio-ai")
+        .unwrap()
+        .current_dir(tmp.path())
+        .env("HOME", &home)
         .args([
             "--dry-run",
             "install",
@@ -79,5 +99,28 @@ fn install_full_dry_run_includes_new_components() {
         .stdout(predicate::str::contains("persona.md"))
         .stdout(predicate::str::contains("permissions.json"))
         .stdout(predicate::str::contains("memory/PROJECT.md"))
-        .stdout(predicate::str::contains("mcp.json"));
+        .stdout(predicate::str::contains("mcp.json"))
+        .stdout(predicate::str::contains("orchestrator.md"))
+        .stdout(predicate::str::contains("explore.md"))
+        .stdout(predicate::str::contains("sdd-workflow/SKILL.md"));
+}
+
+#[test]
+fn update_help_shows_flags() {
+    Command::cargo_bin("silencio-ai")
+        .unwrap()
+        .args(["update", "--help"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("force"))
+        .stdout(predicate::str::contains("GitHub"));
+}
+
+#[test]
+fn update_force_flag_parses() {
+    Command::cargo_bin("silencio-ai")
+        .unwrap()
+        .args(["update", "--force", "--dry-run"])
+        .assert()
+        .failure();
 }

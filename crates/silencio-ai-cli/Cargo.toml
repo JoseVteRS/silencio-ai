@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow = { workspace = true }
 clap = { workspace = true }
+self_update = { workspace = true }
 silencio-ai-core = { path = "../silencio-ai-core" }
 silencio-ai-tui = { path = "../silencio-ai-tui" }
 tracing = { workspace = true }

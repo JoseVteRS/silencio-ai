@@ -1,3 +1,5 @@
+mod update;
+
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use silencio_ai_core::{
@@ -30,7 +32,7 @@ enum Commands {
     Install {
         #[arg(long)]
         agent: String,
-        #[arg(long, default_value = "minimal")]
+        #[arg(long, default_value = "developer")]
         preset: String,
         #[arg(long, value_delimiter = ',')]
         component: Vec<String>,
@@ -50,6 +52,12 @@ enum Commands {
         command: BackupCommands,
     },
     Doctor,
+    /// Actualiza silencio-ai a la ultima version desde GitHub Releases
+    Update {
+        /// Fuerza la reinstalacion aunque ya estes al dia
+        #[arg(long)]
+        force: bool,
+    },
     Tui,
 }
 
@@ -125,6 +133,7 @@ fn run() -> Result<()> {
             }
         },
         Commands::Doctor => cmd_doctor(&env)?,
+        Commands::Update { force } => update::run_update(cli.dry_run, force)?,
         Commands::Tui => silencio_ai_tui::run(&env).context("run tui")?,
     }
 

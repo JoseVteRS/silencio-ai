@@ -35,6 +35,7 @@ silencio-ai sync      # syncs assets (idempotent)
 silencio-ai registry refresh|inspect
 silencio-ai backup list|restore
 silencio-ai doctor    # validates installation health
+silencio-ai update    # self-update from GitHub Releases (--dry-run, --force)
 ```
 
 ## Contracts
