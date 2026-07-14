@@ -122,5 +122,6 @@ fn update_force_flag_parses() {
         .unwrap()
         .args(["update", "--force", "--dry-run"])
         .assert()
-        .failure();
+        .success()
+        .stdout(predicate::str::contains("Version actual"));
 }
