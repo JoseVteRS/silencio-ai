@@ -118,6 +118,8 @@ Presets disponibles: `minimal`, `developer`, `full`, `custom`.
 
 Agentes soportados actualmente: `cursor`, `claude-code`, `opencode`.
 
+En **OpenCode**, el preset `developer`/`full` instala además el primary agent `silencio-orchestrator` en `~/.config/opencode/agent/` (visible con Tab junto a Plan/Build).
+
 ### Validar la instalación
 
 ```bash

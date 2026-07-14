@@ -41,7 +41,8 @@ silencio-ai update    # self-update from GitHub Releases (--dry-run, --force)
 ## Contracts
 
 - **AgentAdapter**: `kind`, `detect`, `config_paths`, `plan_install`, `render_files`. Owns agent-specific details.
-- **Component**: `kind`, `plan`. Produces file operations, does not write directly. Components: `skills`, `sdd`, `persona`, `mcp`, `permissions`, `commands`, `memory`, `registry`.
+- **Component**: `kind`, `plan`. Produces file operations, does not write directly. Components: `skills`, `sdd`, `persona`, `mcp`, `permissions`, `commands`, `memory`, `registry`, `agents`.
+- **OpenCode primary agent**: `silencio-orchestrator` (`mode: primary`) is installed to `~/.config/opencode/agent/` when the `agents` component runs.
 - **FileOperation**: every write is planned before execution (create/update/copy/merge/delete). Includes path, type, whether destructive, whether backup is required, content, and reason.
 
 ## Write Safety

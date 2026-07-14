@@ -1,3 +1,4 @@
+use crate::types::AgentKind;
 use include_dir::{include_dir, Dir, File};
 
 static ASSETS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/assets");
@@ -45,7 +46,9 @@ pub fn bundled_sdd_files() -> Vec<BundledFile> {
     let Some(sdd) = ASSETS.get_dir("sdd") else {
         return vec![];
     };
-    collect_bundled_md_files(sdd, |name| !name.starts_with("scaffold-"))
+    let mut out = Vec::new();
+    collect_bundled_md_files(sdd, |name| !name.starts_with("scaffold-"), &mut out);
+    out
 }
 
 /// Alias kept for callers that treat SDD phases as agent commands.
@@ -53,11 +56,70 @@ pub fn bundled_sdd_commands() -> Vec<BundledFile> {
     bundled_sdd_files()
 }
 
-pub fn bundled_agents() -> Vec<BundledFile> {
+pub fn bundled_agents(kind: AgentKind) -> Vec<BundledFile> {
     let Some(agents) = ASSETS.get_dir("agents") else {
         return vec![];
     };
-    collect_bundled_md_files(agents, |_| true)
+    let tool = kind.as_str();
+    let mut out = Vec::new();
+    walk_md_files(agents, &mut |file| {
+        if agent_file_matches(file, tool) {
+            push_md_file(file, &mut out);
+        }
+    });
+    out
+}
+
+fn agent_file_matches(file: &File<'_>, tool: &str) -> bool {
+    let path = file.path();
+    let components: Vec<_> = path
+        .components()
+        .filter(|c| {
+            !matches!(
+                c,
+                std::path::Component::RootDir | std::path::Component::CurDir
+            )
+        })
+        .collect();
+    let orchestrator = std::ffi::OsStr::new("orchestrator.md");
+    let tool_dir = std::ffi::OsStr::new(tool);
+    let agents_dir = std::ffi::OsStr::new("agents");
+    match components.as_slice() {
+        [first, second] if first.as_os_str() == agents_dir => second.as_os_str() == orchestrator,
+        [first] => first.as_os_str() == orchestrator,
+        [first, second, _] if first.as_os_str() == agents_dir => second.as_os_str() == tool_dir,
+        [first, _] => first.as_os_str() == tool_dir,
+        _ => false,
+    }
+}
+
+fn collect_bundled_md_files(
+    dir: &Dir<'_>,
+    include: impl Fn(&str) -> bool + Copy,
+    out: &mut Vec<BundledFile>,
+) {
+    walk_md_files(dir, &mut |file| {
+        let Some(name) = file.path().file_name().and_then(|n| n.to_str()) else {
+            return;
+        };
+        if !include(name) {
+            return;
+        }
+        push_md_file(file, out);
+    });
+}
+
+fn push_md_file(file: &File<'_>, out: &mut Vec<BundledFile>) {
+    let Some(name) = file.path().file_name().and_then(|n| n.to_str()) else {
+        return;
+    };
+    let Some(content) = file.contents_utf8() else {
+        return;
+    };
+    out.push(BundledFile {
+        file_name: name.to_string(),
+        content: content.to_string(),
+    });
 }
 
 pub fn bundled_skills() -> Vec<BundledSkill> {
@@ -66,29 +128,6 @@ pub fn bundled_skills() -> Vec<BundledSkill> {
     };
     let mut out = Vec::new();
     collect_bundled_skills(skills, &mut out);
-    out
-}
-
-fn collect_bundled_md_files(
-    dir: &Dir<'_>,
-    include: impl Fn(&str) -> bool + Copy,
-) -> Vec<BundledFile> {
-    let mut out = Vec::new();
-    walk_md_files(dir, &mut |file| {
-        let Some(name) = file.path().file_name().and_then(|n| n.to_str()) else {
-            return;
-        };
-        if !include(name) {
-            return;
-        }
-        let Some(content) = file.contents_utf8() else {
-            return;
-        };
-        out.push(BundledFile {
-            file_name: name.to_string(),
-            content: content.to_string(),
-        });
-    });
     out
 }
 
@@ -157,7 +196,14 @@ mod tests {
         assert!(phases.iter().any(|f| f.file_name == "explore.md"));
         assert!(phases.iter().any(|f| f.file_name == "sdd-init.md"));
 
-        assert_eq!(bundled_agents().len(), 1);
+        assert_eq!(bundled_agents(AgentKind::Cursor).len(), 1);
+        assert_eq!(bundled_agents(AgentKind::OpenCode).len(), 2);
+        assert!(bundled_agents(AgentKind::OpenCode)
+            .iter()
+            .any(|f| f.file_name == "silencio-orchestrator.md"));
+        assert!(!bundled_agents(AgentKind::Cursor)
+            .iter()
+            .any(|f| f.file_name == "silencio-orchestrator.md"));
         assert_eq!(bundled_skills().len(), 3);
     }
 

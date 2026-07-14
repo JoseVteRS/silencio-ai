@@ -164,6 +164,29 @@ fn agents_plans_for_cursor() {
 }
 
 #[test]
+fn agents_plans_for_opencode_includes_primary_orchestrator() {
+    let tmp = tempdir().unwrap();
+    let root = Utf8PathBuf::from_path_buf(tmp.path().to_path_buf()).unwrap();
+    let env = test_env(&root);
+    let adapter = silencio_ai_core::OpenCodeAdapter;
+    let request = test_request(AgentKind::OpenCode, &root);
+    let ops = component_for(ComponentKind::Agents)
+        .plan(&env, &adapter, &request)
+        .unwrap();
+    assert_eq!(ops.len(), 3);
+    let paths: Vec<_> = ops.iter().map(|op| op.path.to_string()).collect();
+    assert!(paths
+        .iter()
+        .any(|p| p.ends_with("agent/silencio-orchestrator.md")));
+    assert!(paths.iter().any(|p| p.ends_with("agent/orchestrator.md")));
+    let silencio = ops
+        .iter()
+        .find(|op| op.path.ends_with("silencio-orchestrator.md"))
+        .unwrap();
+    assert!(silencio.content.as_ref().unwrap().contains("mode: primary"));
+}
+
+#[test]
 fn agents_noop_for_unsupported_agent() {
     struct NoAgentsAdapter;
 

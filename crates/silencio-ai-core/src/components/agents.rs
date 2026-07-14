@@ -28,7 +28,7 @@ impl Component for AgentsComponent {
             "ensure agent sub-agents dir",
         )];
 
-        for agent in bundled_agents() {
+        for agent in bundled_agents(adapter.kind()) {
             ops.push(FileOperation::create_file(
                 agents_dir.join(&agent.file_name),
                 agent.content,
